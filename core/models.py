@@ -34,3 +34,14 @@ messages = """
                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
            ) \
            """
+
+personal_messages = """
+    CREATE TABLE IF NOT EXISTS personal_messages
+    (
+        id          BIGSERIAL PRIMARY KEY,
+        from_user   BIGINT REFERENCES users (id) ON DELETE CASCADE,
+        to_user     BIGINT REFERENCES users (id) ON DELETE CASCADE,
+        message     VARCHAR(255) NOT NULL,
+        created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+"""

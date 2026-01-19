@@ -34,7 +34,6 @@ def show_my_groups():
 
 
 def send_message_menu(user_id: int, group_id: int):
-    # show last 20 messages
     query1 = "SELECT * FROM messages WHERE group_id=%s ORDER BY created_at LIMIT 20"
     params1: tuple[int] = (group_id,)
 
@@ -42,7 +41,6 @@ def send_message_menu(user_id: int, group_id: int):
     if not messages:
         print("No messages yet!")
     else:
-        # show messages
         show_messages(messages=messages, user_id=user_id)
 
     print("Press q to back....")
@@ -76,3 +74,63 @@ def join_group():
         return join_group()
 
     return send_message_menu(user_id=user_id, group_id=group_id)
+
+def check_user(user_id: int):
+    query = "SELECT * FROM users WHERE id=%s"
+    params: tuple[int] = (user_id,)
+    return execute_query(query=query, params=params, fetch="one")
+
+def personal_chat_menu(my_id: int, other_id: int):
+    query = """
+        SELECT * FROM personal_messages
+        WHERE (from_user=%s AND to_user=%s)
+           OR (from_user=%s AND to_user=%s)
+        ORDER BY created_at
+        LIMIT 20
+    """
+    params = (my_id, other_id, other_id, my_id)
+    messages = execute_query(query=query, params=params, fetch="all")
+
+    if not messages:
+        print("No messages yet")
+    else:
+        for msg in messages:
+            if msg['from_user'] == my_id:
+                print(f"{my_id}: {msg['message']}")
+            else:
+                user = check_user(msg['from_user'])
+                print(f"{user['username']}: {msg['message']}")
+
+    print("Press q to back")
+    text = input("Message: ")
+
+    if text == "q":
+        return "back"
+    elif text == " ":
+        return personal_chat_menu(my_id, other_id)
+    else:
+        send_personal_message(my_id, other_id, text)
+        return personal_chat_menu(my_id, other_id)
+
+def send_personal_message(from_user: int, to_user: int, text: str):
+    query = """
+        INSERT INTO personal_messages (from_user, to_user, message)
+        VALUES (%s, %s, %s)
+    """
+    params = (from_user, to_user, text)
+    execute_query(query=query, params=params)
+
+def start_personal_chat():
+    my_id = registration.active_user['id']
+    other_id = int(input("Enter user id: "))
+
+    if other_id == my_id:
+        print("You cannot write to yourself")
+        return
+
+    user = check_user(other_id)
+    if not user:
+        print("User not found")
+        return
+
+    return personal_chat_menu(my_id, other_id)

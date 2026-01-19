@@ -11,8 +11,9 @@ auth_menu = """
 main_menu = """
 1. Create new group
 2. My Groups
-3. Join chat by password 
-4. Logout
+3. Join chat by password
+4. Personal chat
+5. Logout
 """
 
 message_menu = """
